@@ -1,4 +1,8 @@
-import { AppError, formatZodErrors } from "@/lib/api-response";
+import {
+  AppError,
+  formatZodErrors,
+  markErrorNotified,
+} from "@/lib/api-response";
 import type {
   ActivityAction,
   ActivityStatus,
@@ -104,8 +108,8 @@ function extractStudentNameFromRaw(rawInput: unknown): string | null {
 }
 
 /**
- * Mencatat aktivitas ke activity_logs, mengirim notifikasi Telegram,
- * lalu menyimpan status pengiriman Telegram ke baris log tersebut.
+ * Mencatat semua aktivitas ke activity_logs, dan mengirim notifikasi Telegram
+ * HANYA ketika status FAILED (error validasi, konflik, not found, maupun server error).
  */
 async function recordAndNotify(options: {
   action: ActivityAction;
@@ -125,6 +129,10 @@ async function recordAndNotify(options: {
     payload: options.payload ?? null,
     errorMessage: options.errorMessage ?? null,
   });
+
+  if (options.status !== "FAILED") {
+    return;
+  }
 
   const message = formatStudentNotification({
     action: options.action,
@@ -268,6 +276,7 @@ export async function createStudent(rawInput: unknown): Promise<Student> {
       payload: toJsonPayload(rawInput),
       errorMessage: extractErrorMessage(error),
     });
+    markErrorNotified(error);
 
     throw error;
   }
@@ -329,6 +338,7 @@ export async function updateStudent(
       }),
       errorMessage: extractErrorMessage(error),
     });
+    markErrorNotified(error);
 
     throw error;
   }
@@ -376,6 +386,7 @@ export async function deleteStudent(rawId: string): Promise<Student> {
       payload: toJsonPayload({ id: rawId }),
       errorMessage: extractErrorMessage(error),
     });
+    markErrorNotified(error);
 
     throw error;
   }

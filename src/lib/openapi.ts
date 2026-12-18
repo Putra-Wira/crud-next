@@ -24,7 +24,7 @@ function toOpenApiSchema(
 }
 
 function queryParametersFromZod(
-  schema: z.ZodObject<z.ZodRawShape>,
+  schema: z.ZodType,
   descriptions: Record<string, string>
 ) {
   const jsonSchema = toOpenApiSchema(schema, "output");
@@ -298,6 +298,9 @@ export function getOpenApiDocument() {
             limit: "Jumlah log per halaman (maksimal 100)",
             action: "Filter berdasarkan aksi (CREATE, UPDATE, DELETE)",
             status: "Filter berdasarkan hasil (SUCCESS atau FAILED)",
+            date: "Filter tanggal persis WIB (YYYY-MM-DD, misal: 2026-12-18)",
+            start_date: "Filter mulai tanggal WIB (YYYY-MM-DD)",
+            end_date: "Filter sampai tanggal WIB (YYYY-MM-DD)",
           }),
           responses: {
             "200": uniformResponse({

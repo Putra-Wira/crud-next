@@ -13,6 +13,9 @@ export async function fetchActivityLogs(
   if (params.limit) searchParams.set("limit", String(params.limit));
   if (params.action) searchParams.set("action", params.action);
   if (params.status) searchParams.set("status", params.status);
+  if (params.date) searchParams.set("date", params.date);
+  if (params.start_date) searchParams.set("start_date", params.start_date);
+  if (params.end_date) searchParams.set("end_date", params.end_date);
 
   const query = searchParams.toString();
   const url = query ? `/api/activity-logs?${query}` : "/api/activity-logs";

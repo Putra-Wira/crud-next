@@ -120,7 +120,9 @@ export function ActivityLogsWorkspace() {
                 <p className="font-medium text-slate-900">
                   {selectedLog.telegram_sent
                     ? "Terkirim ke Telegram"
-                    : `Gagal: ${selectedLog.telegram_error ?? "Tidak diketahui"}`}
+                    : selectedLog.status === "SUCCESS" && !selectedLog.telegram_error
+                      ? "Tidak dikirim (notifikasi khusus error)"
+                      : `Gagal: ${selectedLog.telegram_error ?? "Tidak diketahui"}`}
                 </p>
               </div>
             </div>

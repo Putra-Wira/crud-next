@@ -11,6 +11,9 @@ export async function GET(request: NextRequest) {
       limit: searchParams.get("limit"),
       action: searchParams.get("action"),
       status: searchParams.get("status"),
+      date: searchParams.get("date"),
+      start_date: searchParams.get("start_date"),
+      end_date: searchParams.get("end_date"),
     });
 
     const result = await listActivityLogs(query);
@@ -22,6 +25,9 @@ export async function GET(request: NextRequest) {
       pagination: result.pagination,
     });
   } catch (error) {
-    return handleRouteError(error);
+    return handleRouteError(error, {
+      method: request.method,
+      path: request.nextUrl.pathname,
+    });
   }
 }

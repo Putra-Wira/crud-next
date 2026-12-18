@@ -30,7 +30,10 @@ export async function GET(request: NextRequest) {
       pagination: result.pagination,
     });
   } catch (error) {
-    return handleRouteError(error);
+    return handleRouteError(error, {
+      method: request.method,
+      path: request.nextUrl.pathname,
+    });
   }
 }
 
@@ -45,6 +48,9 @@ export async function POST(request: NextRequest) {
       data: created,
     });
   } catch (error) {
-    return handleRouteError(error);
+    return handleRouteError(error, {
+      method: request.method,
+      path: request.nextUrl.pathname,
+    });
   }
 }

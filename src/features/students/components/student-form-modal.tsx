@@ -106,8 +106,8 @@ export function StudentFormModal({
       title={isEditing ? "Edit Data Siswa" : "Tambah Siswa Baru"}
       description={
         isEditing
-          ? "Perubahan akan disimpan ke Supabase, dicatat di activity logs, dan dikirim ke Telegram."
-          : "Data siswa baru akan disimpan ke Supabase, dicatat di activity logs, dan dikirim ke Telegram."
+          ? "Perubahan akan disimpan ke Supabase dan dicatat di activity logs (notifikasi Telegram dikirim jika gagal)."
+          : "Data siswa baru akan disimpan ke Supabase dan dicatat di activity logs (notifikasi Telegram dikirim jika gagal)."
       }
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">

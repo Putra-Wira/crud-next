@@ -55,13 +55,18 @@ export function useActivityLogs() {
   }, [filters, refreshTick]);
 
   const setLogFilters = useCallback(
-    (next: { action?: ActivityAction; status?: ActivityStatus }) => {
+    (next: {
+      action?: ActivityAction;
+      status?: ActivityStatus;
+      date?: string;
+    }) => {
       setLoading(true);
       setFilters((prev) => ({
         ...prev,
         page: 1,
         action: next.action || undefined,
         status: next.status || undefined,
+        date: next.date || undefined,
       }));
     },
     []

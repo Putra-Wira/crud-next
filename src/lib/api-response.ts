@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import type { ZodError } from "zod";
+import { sendTelegramMessage } from "@/lib/telegram/client";
+import { formatApiErrorNotification } from "@/lib/telegram/formatter";
 
 export interface PaginationMeta {
   page: number;
@@ -113,11 +115,56 @@ export async function parseJsonBody(request: Request): Promise<unknown> {
   }
 }
 
+const notifiedErrors = new WeakSet<object>();
+
 /**
- * Handler error terpusat untuk Route Handlers agar format response selalu seragam.
+ * Menandai error yang sudah dicatat dan dikirim notifikasinya agar tidak dikirim ganda.
  */
-export function handleRouteError(error: unknown): NextResponse<ApiResponse<null>> {
+export function markErrorNotified(error: unknown): void {
+  if (typeof error === "object" && error !== null) {
+    notifiedErrors.add(error);
+  }
+}
+
+export function wasErrorNotified(error: unknown): boolean {
+  return typeof error === "object" && error !== null && notifiedErrors.has(error);
+}
+
+function serializeDetailsForNotification(
+  details: Record<string, string[]> | string | null | undefined
+): string | null {
+  if (!details) return null;
+  if (typeof details === "string") return details;
+
+  return Object.entries(details)
+    .map(([field, messages]) => `${field}: ${messages.join(", ")}`)
+    .join(" | ");
+}
+
+/**
+ * Handler error terpusat untuk Route Handlers agar format response selalu seragam
+ * dan setiap error (validasi maupun server 500) yang belum dinotifikasi tetap terkirim ke Telegram.
+ */
+export async function handleRouteError(
+  error: unknown,
+  context?: { method?: string; path?: string }
+): Promise<NextResponse<ApiResponse<null>>> {
+  const alreadyNotified = wasErrorNotified(error);
+
   if (error instanceof AppError) {
+    if (!alreadyNotified) {
+      await sendTelegramMessage(
+        formatApiErrorNotification({
+          method: context?.method,
+          path: context?.path,
+          status: error.status,
+          code: error.code,
+          message: error.message,
+          details: serializeDetailsForNotification(error.details),
+        })
+      );
+    }
+
     return apiError({
       status: error.status,
       code: error.code,
@@ -127,16 +174,44 @@ export function handleRouteError(error: unknown): NextResponse<ApiResponse<null>
   }
 
   if (isZodError(error)) {
+    const fieldErrors = formatZodErrors(error);
+
+    if (!alreadyNotified) {
+      await sendTelegramMessage(
+        formatApiErrorNotification({
+          method: context?.method,
+          path: context?.path,
+          status: 400,
+          code: "VALIDATION_ERROR",
+          message: "Validasi input gagal",
+          details: serializeDetailsForNotification(fieldErrors),
+        })
+      );
+    }
+
     return apiError({
       status: 400,
       code: "VALIDATION_ERROR",
       message: "Validasi input gagal",
-      details: formatZodErrors(error),
+      details: fieldErrors,
     });
   }
 
   const message =
     error instanceof Error ? error.message : "Terjadi kesalahan pada server";
+
+  if (!alreadyNotified) {
+    await sendTelegramMessage(
+      formatApiErrorNotification({
+        method: context?.method,
+        path: context?.path,
+        status: 500,
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Terjadi kesalahan internal pada server",
+        details: message,
+      })
+    );
+  }
 
   return apiError({
     status: 500,

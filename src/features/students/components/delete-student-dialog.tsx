@@ -44,7 +44,7 @@ export function DeleteStudentDialog({
               <span className="font-mono">{student?.nis}</span>)?
             </p>
             <p className="mt-1 text-xs text-rose-700">
-              Data siswa akan dihapus permanen, namun riwayat aktivitas tetap tersimpan di log dan notifikasi akan dikirim ke Telegram.
+              Data siswa akan dihapus permanen, dan riwayat penghapusan tetap tersimpan di activity logs.
             </p>
           </div>
         </div>

@@ -69,7 +69,7 @@ export function StudentsWorkspace() {
             Manajemen Data Siswa
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Setiap operasi tambah, ubah, dan hapus otomatis dicatat ke database dan dikirim ke Bot Telegram.
+            Seluruh aktivitas tambah, ubah, dan hapus tercatat ke database, sedangkan Bot Telegram mengirim alert saat terjadi error & melayani cek log.
           </p>
         </div>
 

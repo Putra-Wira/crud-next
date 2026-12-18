@@ -24,6 +24,9 @@ export interface ListActivityLogsParams {
   limit: number;
   action?: ActivityAction;
   status?: ActivityStatus;
+  date?: string;
+  start_date?: string;
+  end_date?: string;
 }
 
 export interface ListActivityLogsResult {

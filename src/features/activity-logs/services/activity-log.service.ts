@@ -76,8 +76,16 @@ export async function updateActivityLogTelegramStatus(
   }
 }
 
+function toWibDayStartIso(dateStr: string): string {
+  return new Date(`${dateStr}T00:00:00.000+07:00`).toISOString();
+}
+
+function toWibDayEndIso(dateStr: string): string {
+  return new Date(`${dateStr}T23:59:59.999+07:00`).toISOString();
+}
+
 /**
- * Mengambil daftar riwayat aktivitas beserta metadata pagination.
+ * Mengambil daftar riwayat aktivitas beserta metadata pagination dan filter tanggal WIB.
  */
 export async function listActivityLogs(
   params: ListActivityLogsParams
@@ -97,6 +105,17 @@ export async function listActivityLogs(
 
   if (params.status) {
     query = query.eq("status", params.status);
+  }
+
+  const effectiveStart = params.date ?? params.start_date;
+  const effectiveEnd = params.date ?? params.end_date;
+
+  if (effectiveStart) {
+    query = query.gte("created_at", toWibDayStartIso(effectiveStart));
+  }
+
+  if (effectiveEnd) {
+    query = query.lte("created_at", toWibDayEndIso(effectiveEnd));
   }
 
   const { data, error, count } = await query.range(from, to);

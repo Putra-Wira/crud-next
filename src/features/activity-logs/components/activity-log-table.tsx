@@ -126,6 +126,8 @@ export function ActivityLogTable({
                     <Send className="h-3 w-3" aria-hidden="true" />
                     Terkirim
                   </Badge>
+                ) : log.status === "SUCCESS" && !log.telegram_error ? (
+                  <Badge variant="neutral">Hanya Error</Badge>
                 ) : (
                   <Badge variant="danger">
                     <AlertCircle className="h-3 w-3" aria-hidden="true" />

@@ -15,7 +15,7 @@ interface StudentRouteContext {
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: StudentRouteContext
 ) {
   try {
@@ -28,7 +28,10 @@ export async function GET(
       data: student,
     });
   } catch (error) {
-    return handleRouteError(error);
+    return handleRouteError(error, {
+      method: request.method,
+      path: request.nextUrl.pathname,
+    });
   }
 }
 
@@ -47,12 +50,15 @@ export async function PATCH(
       data: updated,
     });
   } catch (error) {
-    return handleRouteError(error);
+    return handleRouteError(error, {
+      method: request.method,
+      path: request.nextUrl.pathname,
+    });
   }
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   context: StudentRouteContext
 ) {
   try {
@@ -65,6 +71,9 @@ export async function DELETE(
       data: deleted,
     });
   } catch (error) {
-    return handleRouteError(error);
+    return handleRouteError(error, {
+      method: request.method,
+      path: request.nextUrl.pathname,
+    });
   }
 }

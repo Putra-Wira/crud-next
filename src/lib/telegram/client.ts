@@ -10,12 +10,24 @@ interface TelegramApiResponse {
   error_code?: number;
 }
 
+const TELEGRAM_MAX_LENGTH = 4096;
+
+function clampTelegramHtml(text: string): string {
+  if (text.length <= TELEGRAM_MAX_LENGTH) {
+    return text;
+  }
+
+  const suffix = "\n\n<i>... (pesan dipotong karena melebihi batas Telegram)</i>";
+  return `${text.slice(0, TELEGRAM_MAX_LENGTH - suffix.length)}${suffix}`;
+}
+
 /**
  * Mengirim pesan HTML ke Bot Telegram melalui Telegram Bot API.
  * Tidak melempar error agar kegagalan jaringan Telegram tidak menggagalkan operasi database.
  */
 export async function sendTelegramMessage(
-  htmlText: string
+  htmlText: string,
+  options?: { chatId?: string }
 ): Promise<TelegramSendResult> {
   if (typeof window !== "undefined") {
     return {
@@ -30,6 +42,7 @@ export async function sendTelegramMessage(
   }
 
   const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = envResult.data;
+  const targetChatId = options?.chatId?.trim() || TELEGRAM_CHAT_ID;
   const endpoint = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
 
   try {
@@ -39,8 +52,8 @@ export async function sendTelegramMessage(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
-        text: htmlText,
+        chat_id: targetChatId,
+        text: clampTelegramHtml(htmlText),
         parse_mode: "HTML",
       }),
       signal: AbortSignal.timeout(5000),

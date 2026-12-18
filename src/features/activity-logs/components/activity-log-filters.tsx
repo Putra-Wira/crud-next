@@ -12,6 +12,7 @@ interface ActivityLogFiltersProps {
   onFilterChange: (filters: {
     action?: ActivityAction;
     status?: ActivityStatus;
+    date?: string;
   }) => void;
   loading?: boolean;
 }
@@ -20,24 +21,27 @@ export function ActivityLogFilters({
   onFilterChange,
   loading = false,
 }: ActivityLogFiltersProps) {
+  const [date, setDate] = useState("");
   const [action, setAction] = useState<"" | ActivityAction>("");
   const [status, setStatus] = useState<"" | ActivityStatus>("");
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     onFilterChange({
+      date: date || undefined,
       action: action || undefined,
       status: status || undefined,
     });
   };
 
   const handleReset = () => {
+    setDate("");
     setAction("");
     setStatus("");
     onFilterChange({});
   };
 
-  const hasFilters = Boolean(action || status);
+  const hasFilters = Boolean(date || action || status);
 
   return (
     <div className="border-b border-slate-200 p-4">
@@ -46,7 +50,24 @@ export function ActivityLogFilters({
           onSubmit={handleSubmit}
           className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
         >
-          <div className="flex flex-col gap-1 sm:w-48">
+          <div className="flex flex-col gap-1 sm:w-44">
+            <label
+              htmlFor="log-filter-date"
+              className="text-xs font-medium text-slate-600"
+            >
+              Tanggal (WIB)
+            </label>
+            <input
+              id="log-filter-date"
+              type="date"
+              name="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-base sm:text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1 sm:w-44">
             <label
               htmlFor="log-filter-action"
               className="text-xs font-medium text-slate-600"
@@ -67,7 +88,7 @@ export function ActivityLogFilters({
             </select>
           </div>
 
-          <div className="flex flex-col gap-1 sm:w-48">
+          <div className="flex flex-col gap-1 sm:w-44">
             <label
               htmlFor="log-filter-status"
               className="text-xs font-medium text-slate-600"

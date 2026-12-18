@@ -71,3 +71,11 @@ export function getTelegramEnv():
 
   return { ok: true, data: parsed.data };
 }
+
+/**
+ * Mengambil secret token opsional untuk verifikasi header webhook Telegram.
+ */
+export function getTelegramWebhookSecret(): string | null {
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+  return secret && secret.length > 0 ? secret : null;
+}

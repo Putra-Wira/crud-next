@@ -89,7 +89,7 @@ export function useStudents() {
       const result = await createStudentApi(input);
       setAlert({
         type: "success",
-        message: `${result.message} (aktivitas tercatat & notifikasi Telegram diproses).`,
+        message: `${result.message} (aktivitas tercatat di log).`,
       });
       setLoading(true);
       setFilters((prev) => ({ ...prev, page: 1 }));
@@ -107,7 +107,7 @@ export function useStudents() {
         const result = await updateStudentApi(id, input);
         setAlert({
           type: "success",
-          message: `${result.message} (aktivitas tercatat & notifikasi Telegram diproses).`,
+          message: `${result.message} (aktivitas tercatat di log).`,
         });
         setLoading(true);
         setRefreshTick((prev) => prev + 1);
@@ -126,7 +126,7 @@ export function useStudents() {
         const result = await deleteStudentApi(id);
         setAlert({
           type: "success",
-          message: `${result.message} (aktivitas tercatat & notifikasi Telegram diproses).`,
+          message: `${result.message} (aktivitas tercatat di log).`,
         });
 
         const shouldGoPrevPage =
