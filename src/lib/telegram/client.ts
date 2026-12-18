@@ -4,6 +4,15 @@ export type TelegramSendResult =
   | { ok: true }
   | { ok: false; error: string };
 
+export interface TelegramInlineKeyboardButton {
+  text: string;
+  callback_data: string;
+}
+
+export interface TelegramInlineKeyboardMarkup {
+  inline_keyboard: TelegramInlineKeyboardButton[][];
+}
+
 interface TelegramApiResponse {
   ok?: boolean;
   description?: string;
@@ -21,18 +30,14 @@ function clampTelegramHtml(text: string): string {
   return `${text.slice(0, TELEGRAM_MAX_LENGTH - suffix.length)}${suffix}`;
 }
 
-/**
- * Mengirim pesan HTML ke Bot Telegram melalui Telegram Bot API.
- * Tidak melempar error agar kegagalan jaringan Telegram tidak menggagalkan operasi database.
- */
-export async function sendTelegramMessage(
-  htmlText: string,
-  options?: { chatId?: string }
+async function postTelegramApi(
+  method: string,
+  body: Record<string, unknown>
 ): Promise<TelegramSendResult> {
   if (typeof window !== "undefined") {
     return {
       ok: false,
-      error: "sendTelegramMessage() hanya boleh dipanggil di sisi server",
+      error: "Telegram API client hanya boleh dipanggil di sisi server",
     };
   }
 
@@ -41,9 +46,7 @@ export async function sendTelegramMessage(
     return { ok: false, error: envResult.error };
   }
 
-  const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = envResult.data;
-  const targetChatId = options?.chatId?.trim() || TELEGRAM_CHAT_ID;
-  const endpoint = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+  const endpoint = `https://api.telegram.org/bot${envResult.data.TELEGRAM_BOT_TOKEN}/${method}`;
 
   try {
     const response = await fetch(endpoint, {
@@ -51,11 +54,7 @@ export async function sendTelegramMessage(
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        chat_id: targetChatId,
-        text: clampTelegramHtml(htmlText),
-        parse_mode: "HTML",
-      }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(5000),
     });
 
@@ -76,4 +75,67 @@ export async function sendTelegramMessage(
       error instanceof Error ? error.message : "Gagal menghubungi Telegram API";
     return { ok: false, error: message };
   }
+}
+
+/**
+ * Mengirim pesan HTML ke Bot Telegram dengan dukungan opsional inline keyboard.
+ */
+export async function sendTelegramMessage(
+  htmlText: string,
+  options?: {
+    chatId?: string;
+    replyMarkup?: TelegramInlineKeyboardMarkup;
+  }
+): Promise<TelegramSendResult> {
+  const envResult = getTelegramEnv();
+  if (!envResult.ok) {
+    return { ok: false, error: envResult.error };
+  }
+
+  const targetChatId =
+    options?.chatId?.trim() || envResult.data.TELEGRAM_CHAT_ID;
+
+  return postTelegramApi("sendMessage", {
+    chat_id: targetChatId,
+    text: clampTelegramHtml(htmlText),
+    parse_mode: "HTML",
+    ...(options?.replyMarkup ? { reply_markup: options.replyMarkup } : {}),
+  });
+}
+
+/**
+ * Memperbarui pesan Telegram yang sudah ada secara in-place (dipakai saat tombol inline ditekan).
+ */
+export async function editTelegramMessage(options: {
+  chatId: string;
+  messageId: number;
+  htmlText: string;
+  replyMarkup?: TelegramInlineKeyboardMarkup;
+}): Promise<TelegramSendResult> {
+  const result = await postTelegramApi("editMessageText", {
+    chat_id: options.chatId,
+    message_id: options.messageId,
+    text: clampTelegramHtml(options.htmlText),
+    parse_mode: "HTML",
+    ...(options.replyMarkup ? { reply_markup: options.replyMarkup } : {}),
+  });
+
+  if (!result.ok && result.error.includes("message is not modified")) {
+    return { ok: true };
+  }
+
+  return result;
+}
+
+/**
+ * Menjawab callback query agar indikator loading pada tombol Telegram segera berhenti.
+ */
+export async function answerCallbackQuery(
+  callbackQueryId: string,
+  text?: string
+): Promise<TelegramSendResult> {
+  return postTelegramApi("answerCallbackQuery", {
+    callback_query_id: callbackQueryId,
+    ...(text ? { text } : {}),
+  });
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { ZodError } from "zod";
 import { sendTelegramMessage } from "@/lib/telegram/client";
 import { formatApiErrorNotification } from "@/lib/telegram/formatter";
+import { ERROR_ALERT_KEYBOARD } from "@/lib/telegram/keyboard";
 
 export interface PaginationMeta {
   page: number;
@@ -161,7 +162,8 @@ export async function handleRouteError(
           code: error.code,
           message: error.message,
           details: serializeDetailsForNotification(error.details),
-        })
+        }),
+        { replyMarkup: ERROR_ALERT_KEYBOARD }
       );
     }
 
@@ -185,7 +187,8 @@ export async function handleRouteError(
           code: "VALIDATION_ERROR",
           message: "Validasi input gagal",
           details: serializeDetailsForNotification(fieldErrors),
-        })
+        }),
+        { replyMarkup: ERROR_ALERT_KEYBOARD }
       );
     }
 
@@ -209,7 +212,8 @@ export async function handleRouteError(
         code: "INTERNAL_SERVER_ERROR",
         message: "Terjadi kesalahan internal pada server",
         details: message,
-      })
+      }),
+      { replyMarkup: ERROR_ALERT_KEYBOARD }
     );
   }
 

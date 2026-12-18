@@ -11,6 +11,7 @@ import type {
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { sendTelegramMessage } from "@/lib/telegram/client";
 import { formatStudentNotification } from "@/lib/telegram/formatter";
+import { ERROR_ALERT_KEYBOARD } from "@/lib/telegram/keyboard";
 import {
   recordActivityLog,
   updateActivityLogTelegramStatus,
@@ -145,7 +146,9 @@ async function recordAndNotify(options: {
     occurredAt: log?.created_at,
   });
 
-  const telegramResult = await sendTelegramMessage(message);
+  const telegramResult = await sendTelegramMessage(message, {
+    replyMarkup: ERROR_ALERT_KEYBOARD,
+  });
 
   if (log?.id) {
     await updateActivityLogTelegramStatus(log.id, {
